@@ -185,6 +185,12 @@
       color: var(--ink); line-height: 1.25; margin-top: 2px;
     }
 
+    .detail-link { text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease; }
+    .detail-link:active { transform: scale(.98); }
+    .detail-link:hover { border-color: var(--gold); }
+    .tap-note { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--maroon); letter-spacing: .02em; }
+    .details + .btn-row { margin-top: 14px; }
+
     /* countdown */
     .countdown {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;
@@ -354,15 +360,27 @@
               <div class="value">12:20 PM</div>
             </div>
           </div>
-          <div class="detail wide">
+          <a class="detail wide detail-link" id="venueCard" target="_blank" rel="noopener" aria-label="Venue: Shri Basaveshwara Kalyana Mantapa, Mudhol. Tap for directions">
             <div class="icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
             </div>
             <div>
               <div class="label">Venue</div>
               <div class="value">Shri Basaveshwara Kalyana Mantapa, Mudhol</div>
+              <div class="tap-note">Tap for directions →</div>
             </div>
-          </div>
+          </a>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn btn-primary" id="directionsBtn" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+            Get directions
+          </a>
+          <a class="btn btn-ghost" id="calendarBtn" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v5M9.5 15.5h5"/></svg>
+            Add to calendar
+          </a>
         </div>
 
         <div class="countdown" id="countdown" aria-label="Countdown to the wedding">
@@ -383,16 +401,6 @@
             referrerpolicy="no-referrer-when-downgrade"
             src="https://maps.google.com/maps?q=16.3170401,75.3064796&z=15&output=embed"></iframe>
           <a class="map-tap" id="mapTap" target="_blank" rel="noopener" aria-label="Open directions in Google Maps"></a>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" id="directionsBtn" target="_blank" rel="noopener">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
-            Get directions
-          </a>
-          <a class="btn btn-ghost" id="calendarBtn" target="_blank" rel="noopener">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v5M9.5 15.5h5"/></svg>
-            Add to calendar
-          </a>
         </div>
       </section>
 
@@ -444,6 +452,7 @@
       "&travelmode=driving";
     document.getElementById("directionsBtn").href = directionsUrl;
     document.getElementById("mapTap").href = directionsUrl;
+    document.getElementById("venueCard").href = directionsUrl;
 
     // Google Calendar event (12:20 PM – 3:00 PM IST)
     const calUrl =
