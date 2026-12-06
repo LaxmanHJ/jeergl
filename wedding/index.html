@@ -532,7 +532,7 @@
       }, { passive: true });
     }
 
-    // ---------- Falling flower petals (plays once, ~2s, when the invitation comes into view) ----------
+    // ---------- Falling flower petals (plays once, ~3.5s, when the invitation comes into view) ----------
     function petalShower() {
       const canvas = document.createElement("canvas");
       canvas.id = "petals"; canvas.setAttribute("aria-hidden", "true");
@@ -553,7 +553,7 @@
         ["#be123c", "#881337"], ["#e11d48", "#9f1239"], ["#f9a8d4", "#ec4899"],
         ["#fffaf0", "#e8d6a6"], ["#e8c66a", "#c9a24a"],
       ];
-      const SPAWN_MS = 1800;                   // how long new petals keep appearing
+      const SPAWN_MS = 3500;                   // how long new petals keep appearing (~3.5s)
       const RATE = W < 600 ? 55 : 90;          // petals per second
       const petals = [];
       const rand = (a, b) => a + Math.random() * (b - a);
