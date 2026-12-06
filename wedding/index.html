@@ -191,6 +191,9 @@
     .tap-note { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--maroon); letter-spacing: .02em; }
     .details + .btn-row { margin-top: 14px; }
 
+    /* falling petals overlay */
+    #petals { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
     /* countdown */
     .countdown {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;
@@ -527,6 +530,103 @@
           ticking = false;
         });
       }, { passive: true });
+    }
+
+    // ---------- Falling flower petals (plays once, ~2s, when the invitation comes into view) ----------
+    function petalShower() {
+      const canvas = document.createElement("canvas");
+      canvas.id = "petals"; canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let W, H;
+      const resize = () => {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize(); window.addEventListener("resize", resize);
+
+      // marigold, rose, jasmine, gold
+      const PALETTE = [
+        ["#f59e0b", "#d97706"], ["#fbbf24", "#f59e0b"], ["#f97316", "#ea580c"],
+        ["#be123c", "#881337"], ["#e11d48", "#9f1239"], ["#f9a8d4", "#ec4899"],
+        ["#fffaf0", "#e8d6a6"], ["#e8c66a", "#c9a24a"],
+      ];
+      const SPAWN_MS = 1800;                   // how long new petals keep appearing
+      const RATE = W < 600 ? 55 : 90;          // petals per second
+      const petals = [];
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      function spawn() {
+        const [c1, c2] = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        const size = rand(7, 14) * (W < 600 ? 1 : 1.25);
+        petals.push({
+          x: rand(-20, W + 20), y: rand(-60, -10),
+          vy: rand(1.6, 3.2), vx: rand(-0.6, 0.6),
+          size, c1, c2,
+          rot: rand(0, Math.PI * 2), vr: rand(-0.06, 0.06),
+          flip: rand(0, Math.PI * 2), vf: rand(0.05, 0.12),
+          sway: rand(0, Math.PI * 2), swayAmp: rand(0.4, 1.2),
+          round: Math.random() < 0.35,       // rounder = jasmine/rose, pointed = marigold
+        });
+      }
+
+      function draw(pt) {
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.scale(Math.cos(pt.flip), 1);     // 3D-ish tumble
+        const s = pt.size;
+        const g = ctx.createLinearGradient(0, -s, 0, s);
+        g.addColorStop(0, pt.c1); g.addColorStop(1, pt.c2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        if (pt.round) {
+          ctx.ellipse(0, 0, s * 0.7, s * 0.9, 0, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(0, -s);
+          ctx.bezierCurveTo(s * 0.9, -s * 0.5, s * 0.6, s * 0.8, 0, s);
+          ctx.bezierCurveTo(-s * 0.6, s * 0.8, -s * 0.9, -s * 0.5, 0, -s);
+        }
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const start = performance.now();
+      let last = start, carry = 0;
+      function frame(now) {
+        const dt = Math.min(now - last, 50); last = now;
+        const k = dt / 16.67;
+        if (now - start < SPAWN_MS) {
+          carry += RATE * dt / 1000;
+          while (carry >= 1) { spawn(); carry--; }
+        }
+        ctx.clearRect(0, 0, W, H);
+        for (let i = petals.length - 1; i >= 0; i--) {
+          const pt = petals[i];
+          pt.sway += 0.04 * k;
+          pt.x += (pt.vx + Math.sin(pt.sway) * pt.swayAmp) * k;
+          pt.y += pt.vy * k;
+          pt.vy = Math.min(pt.vy + 0.015 * k, 4);
+          pt.rot += pt.vr * k; pt.flip += pt.vf * k;
+          if (pt.y > H + 30) { petals.splice(i, 1); continue; }
+          draw(pt);
+        }
+        if (now - start < SPAWN_MS || petals.length) requestAnimationFrame(frame);
+        else { window.removeEventListener("resize", resize); canvas.remove(); }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    if (!reduce) {
+      let showered = false;
+      const trigger = new IntersectionObserver(entries => {
+        if (!showered && entries[0].isIntersecting) {
+          showered = true; trigger.disconnect(); petalShower();
+        }
+      }, { threshold: 0.35 });
+      trigger.observe(document.querySelector(".invite"));
     }
 
     // Reveal sections
